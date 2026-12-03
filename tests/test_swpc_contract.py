@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from swx.ingest import swpc
 from swx.ingest.swpc import (
     XRAY_KEYS,
     XRAY_PATH,
@@ -12,6 +13,8 @@ from swx.ingest.swpc import (
     merge_daily,
     validate_xrays,
 )
+
+FLARE_FIXTURE = Path(__file__).parent / "fixtures" / "flares_sample.json"
 
 FIXTURE = Path(__file__).parent / "fixtures" / "xrays_sample.json"
 
@@ -57,6 +60,20 @@ def test_flux_is_observed_minus_electron_correction():
     # large relative to the small corrected value.
     err = (ok["flux"] - (ok["observed_flux"] - ok["electron_correction"])).abs()
     assert (err <= 1e-6 * ok["observed_flux"].abs()).all()
+
+
+def test_run_writes_expected_files(tmp_path, monkeypatch):
+    xrays = json.loads(FIXTURE.read_text())
+    flares = json.loads(FLARE_FIXTURE.read_text())
+
+    def fake_fetch(path, **kwargs):
+        return xrays if path == swpc.XRAY_PATH else flares
+
+    monkeypatch.setattr(swpc, "fetch_json", fake_fetch)
+    swpc.run(tmp_path)
+
+    assert (tmp_path / "flares.parquet").exists()
+    assert any((tmp_path / "xrays").glob("*.parquet"))
 
 
 @pytest.mark.live

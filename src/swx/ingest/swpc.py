@@ -120,7 +120,7 @@ def run(data_dir: Path) -> None:
 
     fl = validate_flares(pd.DataFrame(fetch_json(FLARE_PATH)))
     if not fl.empty:
-        updated = merge_single(fl, data_dir / "fllares.parquet", FLARE_KEYS)
+        updated = merge_single(fl, data_dir / "flares.parquet", FLARE_KEYS)
         log.info("flares: %d rows fetched , file updated=%s", len(fl), updated)
 
 
