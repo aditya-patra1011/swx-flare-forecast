@@ -17,7 +17,10 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["live: hits the real network (excluded from normal CI)"]
+markers =[
+    "live: hits the real network (excluded from normal CI)",
+    "data: needs local SWAN-SF tables (excluded from CI)",
+]
 
 [tool.ruff]
 line-length = 100

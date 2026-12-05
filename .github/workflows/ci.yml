@@ -18,4 +18,4 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check .
-      - run: pytest -m "not live" --cov=swx --cov-report=term-missing
+      - run: pytest -m "not live and not data" --cov=swx --cov-report=term-missing
