@@ -40,3 +40,50 @@
 - Forward-chaining splits by partition, purging training slices whose prediction window
   ends after the test partition's first timestamp.
 - Flare-history columns only in a with/without ablation. \*\_LABEL columns never features.
+
+## SWPC archive status (2026-12-05)
+
+- Archive spans 2026-11-26 20:46 to 2026-12-05 08:30 UTC (long band): 12,221 rows, 4 minutes
+  short of a gapless record, no gap over 5 minutes, satellite 18 only.
+- Scheduled runs (cron 17 _/6 _ \* \*, UTC): 2 runs for the 6 slots since first push, each
+  45-70 minutes late. Cause (skipped vs delayed) unknown.
+- Re-running an old run replays the original commit's workflow file, not the current one.
+  Test workflow changes with "Run workflow".
+
+- 2026-12-05: a Re-run of a scheduled archive run failed with an add/add conflict on
+  xrays/2026-12-05.parquet (binary, cannot be merged). Re-runs replay the original commit and
+  workflow file. No data lost (later runs covered the interval). Rule: test workflow changes
+  with "Run workflow", never "Re-run". Possible hardening (not done): on a rejected push,
+  reset to origin/master and re-run the idempotent archiver.
+
+## Slice index (2026-12-05), 12 h observation / 24 h prediction / 1 h step, target >= M1.0
+
+- 447,265 slices, 9,942 positives (>=M). Per partition (slices, positive rate): P1 91,242
+  2.31%; P2 118,167 1.82%; P3 52,602 4.03%; P4 64,018 3.09%; P5 121,236 1.31%.
+- 871 of 4,098 regions (21%) have < 36 h of data and yield no slices.
+- ~21-22 slices per flare event (max 24). Positives are heavily overlapping: bootstrap by region,
+  not by slice. ~224 regions contain an M or X flare at most (~40 per partition).
+- N:X ratio in P1 is 297 (paper: 1:364). Unexplained, within ~18%.
+- Only 70-78% of slices have all 60 observation rows magnetically complete. TMFI share per
+  partition: 0.83 / 0.80 / 0.84 / 0.85 / 0.62 (P5 low, cause unknown).
+- B-class share of slices: 10.2 / 6.5 / 1.7 / 1.9 / 10.7 % (P1..P5), consistent with weak
+  flares being missed at high activity. Do not use B/C labels across partitions.
+- Forward-chaining purge: removes 1,140 / 1,395 / 1,160 / 1,215 training slices for test P2..P5
+  (7.5 / 4.0 / 1.8 / 2.7 % of earlier positives).
+- Some flares are annotated on two regions within one partition (event rows exceed distinct
+  flare ids by 0/2/0/4/1).
+
+## Slice diagnostics (2026-12-05)
+
+- M/X flare events per partition: 152 / 162 / 153 / 160 / 138. In regions with < 36 h of data
+  (no slices): 0 in every partition, so dropping the 871 short regions loses no positives.
+- Events with zero slices in kept regions: 4 / 11 / 2 / 8 / 4 (29 of 765, 3.8%). Expected cause
+  (unchecked): flares in the first 12 h of a region's record, which have no observation window.
+  Full coverage (24 slices): 131 / 131 / 131 / 135 / 113 events; mean 22.6 per covered event.
+- Unattributable M+ flares (29 zero-slice events + 33 flares in no region file, ~8%) must count
+  as misses in any full-disk evaluation.
+- Data quality by partition (share of rows): QUALITY==0: 0.941 / 0.927 / 0.950 / 0.953 / 0.694;
+  IS_TMFI: 0.781 / 0.754 / 0.776 / 0.793 / 0.585. P5 has ~31% quality-flagged rows against 5-7%
+  elsewhere; longitude proxy (|mid lon| <= 70) is stable at 0.91-0.93. Report P5 results
+  stratified by data quality.
+- Median region length 578-691 rows (~4.8-5.8 days).
