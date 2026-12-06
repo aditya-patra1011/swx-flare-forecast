@@ -87,3 +87,25 @@
   elsewhere; longitude proxy (|mid lon| <= 70) is stable at 0.91-0.93. Report P5 results
   stratified by data quality.
 - Median region length 578-691 rows (~4.8-5.8 days).
+
+## X-ray features (2026-12-06)
+
+- SWAN-SF's last observation record sits at E-12 min and its XR_MAX reaches only E-7, so XR_MAX
+  does not overlap the prediction window. The 60 records together cover E-726..E-7 (720 min).
+- Annotation rounding: a flare peaking in (E-6, E) is annotated at E and labeled as a
+  prediction-window flare although it happened before E. Features stop at E-7 (6-minute guard),
+  the same horizon as SWAN-SF. guard_min=0 is kept for an ablation.
+- We still recompute from raw 1-minute flux: one code path for the SWAN-SF era and the live feed.
+- Features (log10 flux): xr*last5, xr_delta_1h, xr_max*{1h,3h,6h,12h}, xr_med_12h,
+  xr_excess_12h, xr_valid_12h. Non-positive flux is missing. Output: xray_features.parquet.
+
+## X-ray feature report (2026-12-06)
+
+- Flux grid 2010-01-01..2019-06-30, 0.788% missing (non-positive). Slices missing a feature:
+  xr_last5 1.15%, xr_delta_1h 2.01%, xr_max_1h 0.29%, xr_max_12h 0.07% (303 slices).
+- Our xr_max_12h (guard 6) equals log10 of the max of the 60 SWAN-SF XR_MAX records (<= 1e-6)
+  on all 446,962 slices where both exist; the other 303 are missing in both. The window
+  derivation, flux alignment and missing-data rule agree with SWAN-SF.
+- Single-feature rank AUC for y (xr_max_12h, guard 6) per partition: 0.797 / 0.750 / 0.674 /
+  0.686 / 0.849. Persistence from X-ray flux is a strong baseline for any model to beat.
+- guard 0 vs guard 6 changes these AUCs by at most 0.002, mixed sign: no measurable effect.
