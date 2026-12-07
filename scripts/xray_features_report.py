@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from swx.data.protocol import LOCKED_PARTITION
 from swx.data.swansf import INTERIM
 from swx.features.xray import FEATURE_COLS, build_slice_features, load_xrs_addenda
 
@@ -79,9 +80,13 @@ def main() -> None:
     print("\nXR_MAX AGREEMENT: ours (guard 6, 720 min) vs max of the 60 SWAN-SF XR_MAX records")
     print(xr_max_agreement(slices, guarded).round(4).to_string())
 
-    print("\nSINGLE-FEATURE RANK AUC FOR y (>=M within 24 h), by partition")
+    print(
+        f"\nSINGLE-FEATURE RANK AUC FOR y (>=M within 24 h); partition {LOCKED_PARTITION} is locked"
+    )
     rows = []
     for n, idx in slices.groupby("partition").groups.items():
+        if n == LOCKED_PARTITION:
+            continue
         y = slices.loc[idx, "y"]
         row = {"partition": n}
         for col in ("xr_max_12h", "xr_last5", "xr_max_1h"):
