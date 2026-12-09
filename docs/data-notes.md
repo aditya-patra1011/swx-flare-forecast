@@ -109,3 +109,30 @@
 - Single-feature rank AUC for y (xr_max_12h, guard 6) per partition: 0.797 / 0.750 / 0.674 /
   0.686 / 0.849. Persistence from X-ray flux is a strong baseline for any model to beat.
 - guard 0 vs guard 6 changes these AUCs by at most 0.002, mixed sign: no measurable effect.
+
+## Magnetic features (December 2026)
+
+- 24 SHARP parameters x (min, max, mean, last valid, trend per hour) over each 60-record
+  observation window = 120 columns, plus mag_rows_ok and mag_valid_frac_min.
+- Missing records are skipped; the trend needs >= 10 valid records; windows without exactly 60
+  records are all-NaN (none occur in the current slices).
+- Untrusted (IS_TMFI false) records are kept by default. trusted_only=True masks them and is
+  reserved for an ablation.
+- Flare-count and flare-label columns are not features.
+- Output: data/interim/swansf/mag_features.parquet, row-aligned with slices.parquet.
+
+## Magnetic feature report (December 2026)
+
+- mag_rows_ok equals the slicer's n_obs_ok on all 447,265 slices.
+- Slices with every magnetic statistic missing: 1.15 / 1.76 / 0.79 / 0.35 / 0.77 % (P1..P5);
+  with any statistic missing: 1.85 / 3.70 / 1.43 / 0.95 / 1.41 %. Most-missing statistics are the
+  trends (2.04%), which need >= 10 valid records.
+- mag_valid_frac_min median is 1.0 in every partition; 5% quantile 0.65 / 0.37 / 0.67 / 0.73 /
+  0.68. P2 has the gappiest windows.
+- Single-feature rank AUC on P1-P4 (screening only): TOTUSJH_last 0.938, ABSNJZH_max 0.938,
+  TOTUSJH_max 0.936, SAVNCPP_max 0.936 (means; per-partition range 0.91-0.95), far above the
+  best X-ray feature (xr_max_12h, 0.67-0.80). The top statistics are extensive quantities
+  (region-wide sums) or R_VALUE, so part of this is region size: which regions flare, not when.
+- Open: policy for the ~1% of slices with no magnetic data (proposal: keep, fall back to X-ray
+  features, report separately, never drop silently).
+- Policy for slices with no usable magnetic data (about 1%).
