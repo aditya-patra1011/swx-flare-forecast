@@ -42,3 +42,6 @@ Status: DRAFT, not frozen. Frozen on: (not yet)
 - Calibration and uncertainty method.
 - Bootstrap design (resample whole regions, never slices) and number of resamples.
 - Baselines: climatology, persistence, and the NOAA forecast for the live comparison.
+
+- Bootstrap (proposed in code): group by region (HARPNUM), 1000 resamples, 95% percentile
+  intervals, paired resamples for model comparisons.

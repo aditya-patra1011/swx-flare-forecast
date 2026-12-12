@@ -136,3 +136,32 @@
 - Open: policy for the ~1% of slices with no magnetic data (proposal: keep, fall back to X-ray
   features, report separately, never drop silently).
 - Policy for slices with no usable magnetic data (about 1%).
+
+## Evaluation toolkit (December 2026)
+
+- Skill scores in src/swx/eval/skill.py: TSS = hit rate - false alarm rate; HSS = 2(tp*tn -
+  fp*fn) / ((tp+fn)(fn+tn) + (tp+fp)(fp+tn)); Brier skill = 1 - BS/BS_ref; reliability table
+  with explicit bin edges; AUC with row weights. Undefined cases (no events or no non-events)
+  return NaN.
+- Region bootstrap (src/swx/eval/bootstrap.py): each replicate draws as many whole regions
+  as exist, with replacement; row weight = times its region was drawn. One resampler is shared
+  by all models compared on the same rows (paired replicates). Percentile intervals.
+- Simulated clustered data: slice-level resampling gives an interval ~6x too narrow.
+- Limit: coexisting regions share X-ray flux and flare clusters, so region-level intervals can
+  be optimistic. A coarser grouping (solar rotation) is available through `groups`.
+
+## Persistence baseline with region bootstrap (December 2026)
+
+Forecast: xr_max_12h >= -5.0 (M-class flux in the last 12 h). 1000 region resamples, 95% percentile
+intervals, development test partitions only.
+
+| test | slices  | regions | event regions | AUC                  | TSS                  | HSS                  |
+| ---- | ------- | ------- | ------------- | -------------------- | -------------------- | -------------------- |
+| P2   | 117,972 | 843     | 48            | 0.750 [0.686, 0.799] | 0.239 [0.128, 0.332] | 0.077 [0.035, 0.123] |
+| P3   | 52,597  | 366     | 39            | 0.674 [0.616, 0.720] | 0.217 [0.112, 0.298] | 0.065 [0.027, 0.100] |
+| P4   | 63,998  | 439     | 31            | 0.686 [0.603, 0.747] | 0.220 [0.081, 0.321] | 0.059 [0.015, 0.108] |
+
+- Region-level AUC intervals are 4.9-8.0x wider than slice-level intervals.
+- AUC estimates equal the earlier single-feature screen: weighted_auc agrees with rank_auc.
+- The AUC differences between partitions lie within the intervals: no evidence they differ.
+- P2 lost one region (844 -> 843), presumably because none of its slices had a usable score.
