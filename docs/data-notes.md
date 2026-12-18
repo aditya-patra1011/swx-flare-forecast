@@ -165,3 +165,26 @@ intervals, development test partitions only.
 - AUC estimates equal the earlier single-feature screen: weighted_auc agrees with rank_auc.
 - The AUC differences between partitions lie within the intervals: no evidence they differ.
 - P2 lost one region (844 -> 843), presumably because none of its slices had a usable score.
+
+## Baseline results (December 2026), mean over test partitions P2-P4, 95% region-bootstrap CI
+
+| forecast          | AUC                  | TSS                  | HSS                  | BSS                    |
+| ----------------- | -------------------- | -------------------- | -------------------- | ---------------------- |
+| logreg xray       | 0.722 [0.676, 0.754] | 0.277 [0.232, 0.312] | 0.029 [0.020, 0.037] | -0.001 [-0.047, 0.027] |
+| lightgbm xray     | 0.710 [0.665, 0.743] | 0.279 [0.234, 0.315] | 0.029 [0.020, 0.037] | 0.009 [-0.034, 0.033]  |
+| logreg magnetic   | 0.945 [0.932, 0.955] | 0.738 [0.699, 0.770] | 0.209 [0.170, 0.247] | 0.274 [0.181, 0.338]   |
+| lightgbm magnetic | 0.945 [0.932, 0.955] | 0.730 [0.699, 0.758] | 0.170 [0.135, 0.204] | 0.202 [0.101, 0.278]   |
+| logreg both       | 0.947 [0.934, 0.957] | 0.738 [0.700, 0.770] | 0.187 [0.150, 0.222] | 0.273 [0.174, 0.340]   |
+| lightgbm both     | 0.947 [0.935, 0.957] | 0.742 [0.707, 0.772] | 0.186 [0.149, 0.219] | 0.222 [0.115, 0.294]   |
+| persistence       | 0.703 [0.664, 0.731] | 0.225 [0.157, 0.274] | 0.067 [0.041, 0.091] | n/a                    |
+
+- Paired differences: lightgbm both - persistence: AUC +0.244 [+0.219, +0.277], TSS +0.517
+  [+0.467, +0.582]. lightgbm magnetic - lightgbm xray: AUC +0.235, TSS +0.451, both far from 0.
+  lightgbm both - logreg both: AUC +0.000 [-0.004, +0.005], TSS +0.004 [-0.011, +0.022].
+- A single region-size feature (TOTUSJH_last) reaches mean AUC 0.936 on P2-P4; the full models
+  add about +0.011. Working hypothesis: most skill is "which regions flare", not "when".
+- TSS-optimal thresholds are very low (0.0006-0.033) and give HSS 0.17-0.21 despite TSS 0.74.
+- Calibration (pooled P2-P4): lightgbm forecasts below 0.1 are 1.7-5x too low and the top bin
+  is overconfident (0.70 forecast vs 0.53 observed); logreg is much closer.
+- X-ray models: out-of-fold TSS on training (0.43-0.46) exceeds test TSS (0.21-0.36);
+  magnetic models do not show this gap. One run: hypothesis, not a finding.

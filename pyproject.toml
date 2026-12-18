@@ -11,13 +11,14 @@ dependencies = ["pandas>=2.0", "pyarrow>=14", "requests>=2.31"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5"]
+ml = ["scikit-learn>=1.4", "lightgbm>=4.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers =[
+markers = [
     "live: hits the real network (excluded from normal CI)",
     "data: needs local SWAN-SF tables (excluded from CI)",
 ]
