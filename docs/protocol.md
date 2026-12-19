@@ -45,3 +45,5 @@ Status: DRAFT, not frozen. Frozen on: (not yet)
 
 - Bootstrap (proposed in code): group by region (HARPNUM), 1000 resamples, 95% percentile
   intervals, paired resamples for model comparisons.
+- Primary metric must report same-region (timing) skill next to pooled skill, since 99.7% of
+  event/non-event pairs are cross-region.

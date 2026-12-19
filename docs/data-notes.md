@@ -188,3 +188,29 @@ intervals, development test partitions only.
   is overconfident (0.70 forecast vs 0.53 observed); logreg is much closer.
 - X-ray models: out-of-fold TSS on training (0.43-0.46) exceeds test TSS (0.21-0.36);
   magnetic models do not show this gap. One run: hypothesis, not a finding.
+
+## Why TOTUSJH_last scores well (December 2026)
+
+- TOTUSJH is the total unsigned current helicity, a sum over the whole patch of |Bz \* Jz|, from
+  the SDO/HMI SHARP pipeline: an extensive quantity.
+- It reaches mean AUC 0.936 on P2-P4. Independent studies on SWAN-SF and SHARP rank the same
+  features on top (ABSNJZH, SAVNCPP, TOTUSJH, TOTBSQ, TOTUSJZ, R_VALUE, USFLUX), so this is not
+  a quirk of our pipeline. The documented pipeline uses magnetic data only.
+- Open: whether it works by identifying flare-prone regions or by timing. Test:
+  scripts/auc_decomposition.py (same-region versus cross-region pairs).
+
+## AUC decomposition (December 2026)
+
+- Only 0.3% of event/non-event pairs lie inside one region, so pooled AUC is almost entirely
+  cross-region: TOTUSJH_last overall 0.938, cross-region 0.939, same-region 0.701 (by partition
+  0.717 / 0.687 / 0.665 / 0.737; 31-48 regions with both classes per partition).
+- Same-region AUC, single features: TOTUSJH_last 0.701, TOTPOT_last 0.683, TOTUSJZ_last 0.674,
+  R_VALUE_last 0.643, USFLUX_last 0.633, TOTUSJH_slope 0.608, xr_max_12h 0.596; intensive
+  features 0.55-0.57.
+- Intensive features also separate regions (MEANSHR_last 0.834, MEANGAM_last 0.807), so
+  "region identity" is not only size. MEANGBT_last runs the other way (AUC 0.233).
+- Baselines, same-region AUC: logreg/lightgbm on magnetic or both 0.70-0.71, equal to the single
+  feature TOTUSJH_last (0.701); X-ray models 0.60; persistence 0.576. No intervals yet: the
+  differences among the magnetic models are within noise.
+- xr_max_12h is Sun-wide: its cross-region AUC (0.727) reflects flares clustering in time.
+- A timing leak should raise same-region AUC sharply; 0.70 shows no sign of one.
