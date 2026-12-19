@@ -214,3 +214,32 @@ intervals, development test partitions only.
   differences among the magnetic models are within noise.
 - xr_max_12h is Sun-wide: its cross-region AUC (0.727) reflects flares clustering in time.
 - A timing leak should raise same-region AUC sharply; 0.70 shows no sign of one.
+
+## Same-region AUC with region bootstrap (December 2026)
+
+Mean over test partitions P2-P4, 500 region resamples per partition, 95% intervals. The overall
+AUC column reproduces the baselines report; same-region point estimates equal the decomposition.
+
+| forecast                       | overall AUC          | same-region AUC      |
+| ------------------------------ | -------------------- | -------------------- |
+| logreg xray                    | 0.722 [0.676, 0.754] | 0.601 [0.562, 0.639] |
+| lightgbm xray                  | 0.710 [0.665, 0.743] | 0.598 [0.559, 0.634] |
+| logreg magnetic                | 0.945 [0.932, 0.955] | 0.714 [0.679, 0.750] |
+| lightgbm magnetic              | 0.945 [0.932, 0.955] | 0.700 [0.664, 0.739] |
+| logreg both                    | 0.947 [0.934, 0.957] | 0.711 [0.678, 0.747] |
+| lightgbm both                  | 0.947 [0.935, 0.957] | 0.699 [0.664, 0.736] |
+| persistence                    | 0.703 [0.664, 0.731] | 0.576 [0.540, 0.612] |
+| TOTUSJH_last (single feature)  | 0.936 [0.922, 0.948] | 0.696 [0.659, 0.734] |
+| TOTUSJH_slope (single feature) | 0.610 [0.574, 0.644] | 0.601 [0.564, 0.638] |
+
+- Paired differences in same-region AUC: lightgbm both - logreg both -0.012 [-0.037, +0.015];
+  logreg both - TOTUSJH_last +0.015 [-0.016, +0.048]; lightgbm both - TOTUSJH_last +0.003
+  [-0.027, +0.040]; logreg magnetic - logreg xray +0.113 [+0.075, +0.154]; logreg magnetic -
+  persistence +0.138 [+0.098, +0.179].
+- No evidence that any model beats the single feature TOTUSJH_last at timing; an advantage, if
+  any, is probably below ~0.05 AUC. Magnetic models clearly beat X-ray models at timing.
+- Same-region AUC by partition (P2/P3/P4): TOTUSJH_last 0.687/0.665/0.737, logreg magnetic
+  0.677/0.696/0.770, lightgbm both 0.678/0.693/0.726, persistence 0.553/0.574/0.602.
+- Untested lead: TOTUSJH_slope alone matches the X-ray models at timing (0.601 vs 0.601/0.598).
+- Hypothesis (untested): the timing signal may reflect a region's life cycle, not precursors.
+- Not yet done: paired interval for the pooled AUC of the models vs the single feature.

@@ -47,3 +47,6 @@ Status: DRAFT, not frozen. Frozen on: (not yet)
   intervals, paired resamples for model comparisons.
 - Primary metric must report same-region (timing) skill next to pooled skill, since 99.7% of
   event/non-event pairs are cross-region.
+- Same-region AUC with its paired region-bootstrap interval is reported next to every pooled
+  metric; comparisons between forecasts use paired resamples, and a difference whose interval
+  contains 0 is reported as "no evidence of a difference".
