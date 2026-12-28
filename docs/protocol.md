@@ -50,3 +50,21 @@ Status: DRAFT, not frozen. Frozen on: (not yet)
 - Same-region AUC with its paired region-bootstrap interval is reported next to every pooled
   metric; comparisons between forecasts use paired resamples, and a difference whose interval
   contains 0 is reported as "no evidence of a difference".
+## Pre-registered ablation: flare history (written before running)
+
+Variants, both on the X-ray and magnetic features of the "both" set:
+- A (current): no flare history.
+- B: A plus the counts of M-class and X-class flares annotated on the region inside the
+  12-hour observation window (obs_n_M, obs_n_X).
+
+Evaluation: development tests P2-P4, logistic regression and LightGBM with the same settings,
+same resamples. Metrics: overall AUC, same-region AUC, TSS at the out-of-fold threshold,
+Brier skill. Paired differences B - A with 95% region-bootstrap intervals.
+
+Reporting rule: both variants are always reported. B becomes the headline model only if the
+paired interval of the same-region AUC difference lies above 0; otherwise A stays the headline.
+
+Not included: B- and C-class counts (detection depends on the solar cycle) and partition 5.
+
+Caveat: the live SWPC flare list record we inspected has no active-region field, so region-level
+history may not be available to the live system.
