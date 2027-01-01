@@ -243,3 +243,26 @@ AUC column reproduces the baselines report; same-region point estimates equal th
 - Untested lead: TOTUSJH_slope alone matches the X-ray models at timing (0.601 vs 0.601/0.598).
 - Hypothesis (untested): the timing signal may reflect a region's life cycle, not precursors.
 - Not yet done: paired interval for the pooled AUC of the models vs the single feature.
+
+## Flare-history ablation, pre-registered (December 2026)
+
+Variant A: X-ray + magnetic features. Variant B: A + counts of M and X flares on the region in the
+12-hour observation window. Mean over test partitions P2-P4, 500 region resamples, 95% CI.
+Variant A rows reproduce the baselines and same-region tables exactly.
+
+| forecast            | AUC                  | same-region AUC      | TSS                  | BSS                  |
+| ------------------- | -------------------- | -------------------- | -------------------- | -------------------- |
+| logreg A            | 0.947 [0.934, 0.957] | 0.711 [0.678, 0.747] | 0.738 [0.700, 0.770] | 0.273 [0.174, 0.340] |
+| logreg B            | 0.948 [0.935, 0.957] | 0.708 [0.675, 0.745] | 0.744 [0.709, 0.773] | 0.280 [0.184, 0.345] |
+| lightgbm A          | 0.947 [0.935, 0.957] | 0.699 [0.664, 0.736] | 0.742 [0.707, 0.772] | 0.222 [0.115, 0.294] |
+| lightgbm B          | 0.947 [0.934, 0.957] | 0.700 [0.664, 0.738] | 0.744 [0.711, 0.774] | 0.230 [0.127, 0.302] |
+| region history only | 0.641 [0.607, 0.665] | 0.560 [0.536, 0.585] | 0.280 [0.214, 0.329] | n/a                  |
+
+- Paired B - A, same-region AUC: logreg -0.003 [-0.008, +0.003], lightgbm +0.001 [-0.010, +0.012].
+  Other metrics differ by <= 0.009 (logreg TSS +0.006 [+0.001, +0.013], BSS +0.007 [0.000, +0.014]),
+  practically negligible, 8 uncorrected comparisons.
+- Pre-registered rule: same-region AUC interval not above 0 -> A stays the headline for both.
+- History is rare (1.1-2.4% of test slices) but informative when present (event rate 41-51% vs
+  1.4-3.0%). Roughly a quarter to a third of positive slices have history (derived from rounded
+  values): most events are first flares of an episode.
+- Only one simple history variant was tested; no other variants were run.

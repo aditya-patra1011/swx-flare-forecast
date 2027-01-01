@@ -50,9 +50,11 @@ Status: DRAFT, not frozen. Frozen on: (not yet)
 - Same-region AUC with its paired region-bootstrap interval is reported next to every pooled
   metric; comparisons between forecasts use paired resamples, and a difference whose interval
   contains 0 is reported as "no evidence of a difference".
+
 ## Pre-registered ablation: flare history (written before running)
 
 Variants, both on the X-ray and magnetic features of the "both" set:
+
 - A (current): no flare history.
 - B: A plus the counts of M-class and X-class flares annotated on the region inside the
   12-hour observation window (obs_n_M, obs_n_X).
@@ -68,3 +70,8 @@ Not included: B- and C-class counts (detection depends on the solar cycle) and p
 
 Caveat: the live SWPC flare list record we inspected has no active-region field, so region-level
 history may not be available to the live system.
+
+## Decisions made
+
+- Flare-history features are excluded from the main model (pre-registered ablation: no gain in
+  same-region AUC; see data-notes.md). The live feed has no region attribution for flares.
